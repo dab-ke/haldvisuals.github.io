@@ -26,10 +26,69 @@
             position: relative;
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
         }
         .video-item video {
             width: 100%;
             display: block;
+            transition: transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .video-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(14, 14, 14, 0.45);
+            opacity: 0;
+            transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 1;
+        }
+        .video-item::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.85);
+            width: 3.5rem;
+            height: 3.5rem;
+            border: 2px solid var(--light-text);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+                        transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 2;
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+        .video-play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-42%, -50%) scale(0.85);
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0.55rem 0 0.55rem 0.95rem;
+            border-color: transparent transparent transparent var(--light-text);
+            opacity: 0;
+            transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+                        transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 3;
+            pointer-events: none;
+        }
+        .video-item:hover video {
+            transform: scale(1.03);
+        }
+        .video-item:hover::before,
+        .video-item:hover::after,
+        .video-item:hover .video-play-icon {
+            opacity: 1;
+        }
+        .video-item:hover::after,
+        .video-item:hover .video-play-icon {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .video-item:hover .video-play-icon {
+            transform: translate(-42%, -50%) scale(1);
         }
         .video-item p {
             position: absolute;
@@ -42,11 +101,112 @@
             background: linear-gradient(0deg, rgba(30,30,30,0.85) 80%, rgba(30,30,30,0.2) 100%);
             font-size: 1.1em;
             font-family: inherit;
-            z-index: 2;
+            z-index: 4;
             pointer-events: none;
+            opacity: 0;
+            transform: translateY(100%);
+            transition: opacity 0.45s cubic-bezier(0.165, 0.84, 0.44, 1),
+                        transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1);
         }
+        .video-item:hover p {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .video-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .video-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .video-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(14, 14, 14, 0.72);
+            backdrop-filter: blur(4px);
+        }
+        .video-modal-content {
+            position: relative;
+            z-index: 1;
+            width: min(90vw, 960px);
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .video-modal.is-open .video-modal-content {
+            transform: scale(1) translateY(0);
+        }
+        .video-modal-player {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+        .video-modal-player iframe,
+        .video-modal-player video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .video-modal-title {
+            margin: 0.85rem 0 0;
+            text-align: center;
+            color: var(--light-text);
+            font-size: 1rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+        .video-modal-close {
+            position: absolute;
+            top: -0.75rem;
+            right: -0.75rem;
+            width: 2.6rem;
+            height: 2.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: var(--secondary-color);
+            font-size: 1.8rem;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+            z-index: 2;
+        }
+        .video-modal-close:hover {
+            background: var(--accent-color);
+            color: var(--light-text);
+        }
+
         @media (max-width: 600px) {
             .video-grid { grid-template-columns: 1fr; }
+            .video-modal {
+                padding: 1.25rem;
+            }
+            .video-modal-close {
+                top: -0.5rem;
+                right: -0.5rem;
+                width: 2.25rem;
+                height: 2.25rem;
+                font-size: 1.25rem;
+            }
         }
     </style>
 </head>
@@ -78,39 +238,54 @@
         <div class="container">
             <h2 style="text-align:center;">Our Videos</h2>
             <div class="video-grid">
-                <div class="video-item">
-                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756384649/Kenctad_19Th_Conference_1080P_ca3kax.mp4" muted autoplay loop></video>
+                <div class="video-item" data-video-src="https://res.cloudinary.com/dab2002/video/upload/v1756384649/Kenctad_19Th_Conference_1080P_ca3kax.mp4">
+                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756384649/Kenctad_19Th_Conference_1080P_ca3kax.mp4" muted autoplay loop playsinline></video>
+                    <span class="video-play-icon" aria-hidden="true"></span>
                     <p>Kenctad 19th Conference</p>
                 </div>
-                <div class="video-item">
-                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756384641/Slumidia_Showreel_2024-vimeo-891785986-dash-fastly_skyfire_sep-video-0af861c6_b1dj5k.mp4" muted autoplay loop></video>
+                <div class="video-item" data-vimeo-id="891785986" data-video-src="https://res.cloudinary.com/dab2002/video/upload/v1756384641/Slumidia_Showreel_2024-vimeo-891785986-dash-fastly_skyfire_sep-video-0af861c6_b1dj5k.mp4">
+                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756384641/Slumidia_Showreel_2024-vimeo-891785986-dash-fastly_skyfire_sep-video-0af861c6_b1dj5k.mp4" muted autoplay loop playsinline></video>
+                    <span class="video-play-icon" aria-hidden="true"></span>
                     <p>Slumidia Showreel 2024</p>
                 </div>
-                <div class="video-item">
-                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756385433/California_Select_Wines_Launch_-_Kenya-Vimeo-886771299-Dash-Fastly_Skyfire_Sep-Video-07Ca4d03_Dash-Fastly_Skyfire_Sep-Audio-36557357_bohnyk.mp4" muted autoplay loop></video>
+                <div class="video-item" data-vimeo-id="886771299" data-video-src="https://res.cloudinary.com/dab2002/video/upload/v1756385433/California_Select_Wines_Launch_-_Kenya-Vimeo-886771299-Dash-Fastly_Skyfire_Sep-Video-07Ca4d03_Dash-Fastly_Skyfire_Sep-Audio-36557357_bohnyk.mp4">
+                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756385433/California_Select_Wines_Launch_-_Kenya-Vimeo-886771299-Dash-Fastly_Skyfire_Sep-Video-07Ca4d03_Dash-Fastly_Skyfire_Sep-Audio-36557357_bohnyk.mp4" muted autoplay loop playsinline></video>
+                    <span class="video-play-icon" aria-hidden="true"></span>
                     <p>California Select Wines Launch - Kenya</p>
                 </div>
-                <div class="video-item">
-                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756384698/Tech_Startup_Weekend_2023-vimeo-888620605-dash-fastly_skyfire_sep-video-2dd966a9_ovtxpc.mp4" muted autoplay loop></video>
+                <div class="video-item" data-vimeo-id="888620605" data-video-src="https://res.cloudinary.com/dab2002/video/upload/v1756384698/Tech_Startup_Weekend_2023-vimeo-888620605-dash-fastly_skyfire_sep-video-2dd966a9_ovtxpc.mp4">
+                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756384698/Tech_Startup_Weekend_2023-vimeo-888620605-dash-fastly_skyfire_sep-video-2dd966a9_ovtxpc.mp4" muted autoplay loop playsinline></video>
+                    <span class="video-play-icon" aria-hidden="true"></span>
                     <p>Tech Startup Weekend 2023</p>
                 </div>
-                <div class="video-item">
-                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756399112/Together_For_Better_Foundation_-_Nakuru_qd9jm5.mp4" muted autoplay loop></video>
+                <div class="video-item" data-video-src="https://res.cloudinary.com/dab2002/video/upload/v1756399112/Together_For_Better_Foundation_-_Nakuru_qd9jm5.mp4">
+                    <video src="https://res.cloudinary.com/dab2002/video/upload/v1756399112/Together_For_Better_Foundation_-_Nakuru_qd9jm5.mp4" muted autoplay loop playsinline></video>
+                    <span class="video-play-icon" aria-hidden="true"></span>
                     <p>Together for Better Foundation - Nakuru</p>
                 </div>
             </div>
         </div>
     </section>
+
+    <div class="video-modal" id="videoModal" aria-hidden="true">
+        <div class="video-modal-backdrop"></div>
+        <div class="video-modal-content">
+            <button type="button" class="video-modal-close" aria-label="Close video">&times;</button>
+            <div class="video-modal-player" id="videoModalPlayer"></div>
+            <p class="video-modal-title" id="videoModalTitle"></p>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="site-footer">
         <div class="container footer-inner">
             <div class="footer-logo"><img src="https://res.cloudinary.com/dab2002/image/upload/v1756378243/HALD-Logo-White_kwzl4y.png" alt="HALD Visuals Logo"></div>
             <ul class="footer-nav">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><a href="#brands">Clients</a></li>
-                <li><a href="#contact">Contact</a></li>
+                <li><a href="index.html#home">Home</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#services">Services</a></li>
+                <li><a href="index.html#brands">Clients</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
             </ul>
             <div class="social-links">
                 <a href="#" class="social-link">
@@ -141,6 +316,75 @@
     <script src="hald.js"></script>
     <script>
         document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        (function () {
+            var modal = document.getElementById('videoModal');
+            var player = document.getElementById('videoModalPlayer');
+            var title = document.getElementById('videoModalTitle');
+            var closeBtn = modal.querySelector('.video-modal-close');
+            var backdrop = modal.querySelector('.video-modal-backdrop');
+            var items = document.querySelectorAll('.video-item');
+
+            function clearPlayer() {
+                var media = player.querySelector('video, iframe');
+                if (media && media.tagName === 'VIDEO') {
+                    media.pause();
+                }
+                player.innerHTML = '';
+            }
+
+            function openModal(item) {
+                var vimeoId = item.dataset.vimeoId;
+                var videoSrc = item.dataset.videoSrc;
+                var label = item.querySelector('p').textContent;
+
+                clearPlayer();
+                title.textContent = label;
+
+                if (vimeoId) {
+                    var iframe = document.createElement('iframe');
+                    iframe.src = 'https://player.vimeo.com/video/' + vimeoId + '?autoplay=1&title=0&byline=0&portrait=0';
+                    iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+                    iframe.allowFullscreen = true;
+                    iframe.title = label;
+                    player.appendChild(iframe);
+                } else {
+                    var video = document.createElement('video');
+                    video.src = videoSrc;
+                    video.controls = true;
+                    video.autoplay = true;
+                    video.playsInline = true;
+                    player.appendChild(video);
+                }
+
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                title.textContent = '';
+                clearPlayer();
+            }
+
+            items.forEach(function (item) {
+                item.addEventListener('click', function () {
+                    openModal(item);
+                });
+            });
+
+            closeBtn.addEventListener('click', closeModal);
+            backdrop.addEventListener('click', closeModal);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+                    closeModal();
+                }
+            });
+        })();
     </script>
 </body>
 </html>

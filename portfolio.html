@@ -22,20 +22,136 @@
             column-gap: 0.2rem;
         }
         .masonry-item {
+            position: relative;
             break-inside: avoid;
             margin-bottom: 0.2rem;
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
         }
         .masonry-item img {
             width: 100%;
             display: block;
+            transition: transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
         }
+        .masonry-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(14, 14, 14, 0.45);
+            opacity: 0;
+            transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 1;
+        }
+        .masonry-item::after {
+            content: '+';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.85);
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            font-weight: 300;
+            line-height: 1;
+            color: var(--light-text);
+            opacity: 0;
+            transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+                        transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .masonry-item:hover img {
+            transform: scale(1.03);
+        }
+        .masonry-item:hover::before,
+        .masonry-item:hover::after {
+            opacity: 1;
+        }
+        .masonry-item:hover::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .gallery-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .gallery-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .gallery-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(14, 14, 14, 0.72);
+            backdrop-filter: blur(4px);
+        }
+        .gallery-modal-content {
+            position: relative;
+            z-index: 1;
+            max-width: min(90vw, 960px);
+            max-height: 85vh;
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .gallery-modal.is-open .gallery-modal-content {
+            transform: scale(1) translateY(0);
+        }
+        .gallery-modal-image {
+            display: block;
+            max-width: 100%;
+            max-height: 85vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+        .gallery-modal-close {
+            position: absolute;
+            top: -0.75rem;
+            right: -0.75rem;
+            width: 2.6rem;
+            height: 2.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: var(--secondary-color);
+            font-size: 1.8rem;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+        .gallery-modal-close:hover {
+            background: var(--accent-color);
+            color: var(--light-text);
+        }
+
         @media (max-width: 900px) {
             .masonry { column-count: 2; }
         }
         @media (max-width: 600px) {
             .masonry { column-count: 1; }
+            .gallery-modal {
+                padding: 1.25rem;
+            }
+            .gallery-modal-close {
+                top: -0.5rem;
+                right: -0.5rem;
+                width: 2.25rem;
+                height: 2.25rem;
+                font-size: 1.25rem;
+            }
         }
     </style>
 </head>
@@ -82,16 +198,25 @@
             </div>
         </div>
     </section>
+
+    <div class="gallery-modal" id="galleryModal" aria-hidden="true">
+        <div class="gallery-modal-backdrop"></div>
+        <div class="gallery-modal-content">
+            <button type="button" class="gallery-modal-close" aria-label="Close image">&times;</button>
+            <img class="gallery-modal-image" src="" alt="">
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="site-footer">
         <div class="container footer-inner">
             <div class="footer-logo"><img src="https://res.cloudinary.com/dab2002/image/upload/v1756378243/HALD-Logo-White_kwzl4y.png" alt="HALD Visuals Logo"></div>
             <ul class="footer-nav">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><a href="#brands">Clients</a></li>
-                <li><a href="#contact">Contact</a></li>
+                <li><a href="index.html#home">Home</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#services">Services</a></li>
+                <li><a href="index.html#brands">Clients</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
             </ul>
             <div class="social-links">
                 <a href="#" class="social-link">
@@ -122,6 +247,45 @@
     <script src="hald.js"></script>
     <script>
         document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        (function () {
+            var modal = document.getElementById('galleryModal');
+            var modalImage = modal.querySelector('.gallery-modal-image');
+            var closeBtn = modal.querySelector('.gallery-modal-close');
+            var backdrop = modal.querySelector('.gallery-modal-backdrop');
+            var items = document.querySelectorAll('.masonry-item');
+
+            function openModal(src, alt) {
+                modalImage.src = src;
+                modalImage.alt = alt;
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                modalImage.src = '';
+            }
+
+            items.forEach(function (item) {
+                item.addEventListener('click', function () {
+                    var img = item.querySelector('img');
+                    openModal(img.src, img.alt);
+                });
+            });
+
+            closeBtn.addEventListener('click', closeModal);
+            backdrop.addEventListener('click', closeModal);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+                    closeModal();
+                }
+            });
+        })();
     </script>
 </body>
 </html>
